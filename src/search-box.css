@@ -1,0 +1,125 @@
+/* ============================================================
+   Search Box Component  搜索框组件
+   ------------------------------------------------------------
+   结构：  [搜索图标]  [输入框]  [清除按钮]
+   能力：
+     1. Flex 横向布局，输入框弹性撑满剩余空间
+     2. focus 时整个容器边框高亮（:focus-within）
+     3. focus 时占位符淡出隐藏
+     4. 输入框为空时自动隐藏清除按钮（纯 CSS）
+   ============================================================ */
+
+.search-box {
+  /* ---- 可定制变量：覆盖这些即可换肤 ---- */
+  --sb-height: 44px;                       /* 整体高度 */
+  --sb-radius: 10px;                       /* 圆角 */
+  --sb-gap: 8px;                           /* 三个子元素间距 */
+  --sb-pad-x: 12px;                        /* 左右内边距 */
+  --sb-bg: #ffffff;                        /* 背景色 */
+  --sb-border: #d0d5dd;                    /* 默认边框色 */
+  --sb-border-focus: #2563eb;              /* focus 边框色 */
+  --sb-ring: rgba(37, 99, 235, 0.15);      /* focus 外发光 */
+  --sb-icon: #98a2b3;                      /* 图标/按钮默认色 */
+  --sb-text: #1d2939;                      /* 输入文字色 */
+  --sb-placeholder: #98a2b3;               /* 占位符色 */
+
+  /* ---- Flex 布局核心 ---- */
+  display: flex;            /* 子元素横向排列 */
+  align-items: center;      /* 三个子元素垂直居中对齐 */
+  gap: var(--sb-gap);       /* 子元素之间的间距 */
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 360px;
+  height: var(--sb-height);
+  padding: 0 var(--sb-pad-x);
+  background: var(--sb-bg);
+  border: 1px solid var(--sb-border);
+  border-radius: var(--sb-radius);
+  /* 边框色与阴影做平滑过渡，让 focus 高亮带动画 */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ---- 1. 搜索图标：固定宽度，不参与伸缩 ---- */
+.search-box__icon {
+  flex: 0 0 auto;           /* 不放大、不缩小，保持自身尺寸 */
+  display: flex;            /* 让内部 svg 居中 */
+  width: 18px;
+  height: 18px;
+  color: var(--sb-icon);    /* svg 通过 currentColor 取此色 */
+}
+.search-box__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- 2. 输入框：弹性伸缩，占据剩余空间 ---- */
+.search-box__input {
+  flex: 1 1 auto;           /* 自动放大撑满剩余空间 */
+  min-width: 0;             /* 关键：允许收缩到比内容更窄，避免内容把容器撑破 */
+  height: 100%;
+  border: none;             /* 去掉自身边框，统一由容器描边 */
+  outline: none;            /* 去掉默认焦点轮廓，用自定义高亮代替 */
+  background: transparent;
+  color: var(--sb-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.search-box__input::placeholder {
+  color: var(--sb-placeholder);
+  transition: opacity 0.15s ease;  /* 占位符淡入淡出 */
+}
+
+/* ---- 3. 清除按钮：固定宽度，不参与伸缩 ---- */
+.search-box__clear {
+  flex: 0 0 auto;           /* 固定大小，始终贴在最右侧 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sb-icon);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.search-box__clear svg {
+  width: 12px;
+  height: 12px;
+}
+.search-box__clear:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--sb-text);
+}
+
+/* ============================================================
+   focus 边框高亮
+   :focus-within 命中“容器内部任意元素获得焦点”，
+   因此点击输入框时，整个容器边框都会高亮。
+   ============================================================ */
+.search-box:focus-within {
+  border-color: var(--sb-border-focus);
+  box-shadow: 0 0 0 3px var(--sb-ring);   /* 外发光描边 */
+}
+
+/* ============================================================
+   focus 时隐藏占位符
+   输入框聚焦后把 placeholder 透明度降为 0，文字淡出。
+   ============================================================ */
+.search-box__input:focus::placeholder {
+  opacity: 0;
+}
+
+/* ============================================================
+   清除按钮显隐（纯 CSS）
+   :placeholder-shown 命中“正在显示占位符”（即输入框为空）的状态，
+   用 ~ 选中其后的兄弟清除按钮并隐藏它。
+   一旦用户输入内容，占位符消失，清除按钮自动出现。
+   ============================================================ */
+.search-box__input:placeholder-shown ~ .search-box__clear {
+  visibility: hidden;
+  opacity: 0;
+}
