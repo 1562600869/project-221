@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>搜索框组件使用文档</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.7;
+    color: #333;
+    background: #f5f7fa;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    color: #1a1a2e;
+    margin-bottom: 10px;
+    border-bottom: 3px solid #4a90d9;
+    padding-bottom: 12px;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-top: 45px;
+    margin-bottom: 15px;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    color: #34495e;
+    margin-top: 25px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    margin-bottom: 14px;
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    color: #666;
+    margin-bottom: 35px;
+  }
+
+  /* ========== 搜索框组件样式 ========== */
+  .search-box {
+    display: flex;
+    align-items: center;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: #fff;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    max-width: 420px;
+  }
+
+  /* Focus 时边框高亮 + 阴影 */
+  .search-box:focus-within {
+    border-color: #4a90d9;
+    box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.15);
+  }
+
+  .search-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: #999;
+    margin-right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-icon svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    color: #333;
+    background: transparent;
+    min-width: 0;
+  }
+
+  /* 占位符：focus 时隐藏 */
+  .search-input::placeholder {
+    color: #aaa;
+    transition: opacity 0.2s ease;
+  }
+
+  .search-input:focus::placeholder {
+    opacity: 0;
+  }
+
+  .clear-btn {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: #e0e0e0;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1;
+    transition: background 0.2s ease, color 0.2s ease;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .clear-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .clear-btn:hover {
+    background: #4a90d9;
+    color: #fff;
+  }
+
+  /* ========== 文档区域样式 ========== */
+  .demo-area {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 30px;
+    margin: 20px 0 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .demo-area .label {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    padding: 20px 24px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 14px 0 20px;
+  }
+
+  .tag   { color: #f38ba8; }
+  .attr  { color: #a6e3a1; }
+  .val   { color: #f9e2af; }
+  .css-sel { color: #89b4fa; }
+  .css-prop { color: #f38ba8; }
+  .css-val { color: #a6e3a1; }
+  .comment { color: #6c7086; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 0.95rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid #e8e8e8;
+  }
+
+  th {
+    background: #f0f4f8;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  td code, p code {
+    background: #eef2f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    color: #c7254e;
+  }
+
+  .note {
+    background: #eef6ff;
+    border-left: 4px solid #4a90d9;
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 18px 0;
+    font-size: 0.93rem;
+  }
+
+  /* ========== Flex 布局图解 ========== */
+  .flex-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 460px;
+    margin: 20px auto;
+  }
+
+  .flex-diagram .block {
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    color: #fff;
+  }
+
+  .flex-diagram .block-icon {
+    background: #e74c3c;
+    flex-shrink: 0;
+  }
+
+  .flex-diagram .block-input {
+    background: #3498db;
+    flex: 1;
+  }
+
+  .flex-diagram .block-clear {
+    background: #2ecc71;
+    flex-shrink: 0;
+  }
+
+  .flex-diagram .arrow {
+    font-size: 1.2rem;
+    color: #999;
+    margin: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .flex-label {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>搜索框组件使用文档</h1>
+  <p class="subtitle">基于 Flexbox 布局的搜索框组件，包含搜索图标、输入框和清除按钮，支持 focus 高亮与占位符隐藏效果。</p>
+
+  <!-- ==================== 交互演示 ==================== -->
+  <h2>1. 交互演示</h2>
+  <p>点击下方搜索框体验 focus 边框高亮和占位符隐藏效果，输入文字后清除按钮会自动显示。</p>
+
+  <div class="demo-area">
+    <div class="label">Live Demo</div>
+    <div class="search-box" id="searchBox">
+      <span class="search-icon">
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+        </svg>
+      </span>
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="搜索内容..."
+        autocomplete="off"
+      >
+      <button class="clear-btn" id="clearBtn" aria-label="清除">✕</button>
+    </div>
+  </div>
+
+  <!-- ==================== HTML 结构 ==================== -->
+  <h2>2. HTML 结构</h2>
+  <p>组件由一个外层容器 <code>.search-box</code> 包裹三个子元素构成：</p>
+
+<pre><span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"search-box"</span><span class="tag">&gt;</span>
+
+  <span class="comment">&lt;!-- 1. 搜索图标 --&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class</span>=<span class="val">"search-icon"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;svg</span> <span class="attr">viewBox</span>=<span class="val">"0 0 24 24"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/svg&gt;</span>
+  <span class="tag">&lt;/span&gt;</span>
+
+  <span class="comment">&lt;!-- 2. 输入框 --&gt;</span>
+  <span class="tag">&lt;input</span>
+    <span class="attr">type</span>=<span class="val">"text"</span>
+    <span class="attr">class</span>=<span class="val">"search-input"</span>
+    <span class="attr">placeholder</span>=<span class="val">"搜索内容..."</span>
+  <span class="tag">/&gt;</span>
+
+  <span class="comment">&lt;!-- 3. 清除按钮 --&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">class</span>=<span class="val">"clear-btn"</span> <span class="attr">aria-label</span>=<span class="val">"清除"</span><span class="tag">&gt;</span>✕<span class="tag">&lt;/button&gt;</span>
+
+<span class="tag">&lt;/div&gt;</span></pre>
+
+  <!-- ==================== Flex 布局 ==================== -->
+  <h2>3. Flex 布局说明</h2>
+  <p>外层容器使用 <code>display: flex</code> 将三个子元素水平排列，通过 <code>align-items: center</code> 垂直居中对齐。</p>
+
+  <div class="flex-diagram">
+    <div class="block block-icon">图标<br><small>flex-shrink: 0</small></div>
+    <span class="arrow">→</span>
+    <div class="block block-input">输入框<br><small>flex: 1</small></div>
+    <span class="arrow">→</span>
+    <div class="block block-clear">清除<br><small>flex-shrink: 0</small></div>
+  </div>
+  <p class="flex-label">Flex 布局空间分配示意</p>
+
+  <h3>关键 CSS</h3>
+<pre><span class="css-sel">.search-box</span> {
+  <span class="css-prop">display</span>: <span class="css-val">flex</span>;
+  <span class="css-prop">align-items</span>: <span class="css-val">center</span>;
+  <span class="css-prop">border</span>: <span class="css-val">2px solid #ccc</span>;
+  <span class="css-prop">border-radius</span>: <span class="css-val">8px</span>;
+  <span class="css-prop">padding</span>: <span class="css-val">8px 12px</span>;
+}
+
+<span class="css-sel">.search-icon</span> {
+  <span class="css-prop">flex-shrink</span>: <span class="css-val">0</span>;       <span class="comment">/* 防止图标被压缩 */</span>
+  <span class="css-prop">margin-right</span>: <span class="css-val">8px</span>;
+}
+
+<span class="css-sel">.search-input</span> {
+  <span class="css-prop">flex</span>: <span class="css-val">1</span>;              <span class="comment">/* 占据所有剩余空间 */</span>
+  <span class="css-prop">min-width</span>: <span class="css-val">0</span>;         <span class="comment">/* 允许在 flex 中正常收缩 */</span>
+}
+
+<span class="css-sel">.clear-btn</span> {
+  <span class="css-prop">flex-shrink</span>: <span class="css-val">0</span>;       <span class="comment">/* 防止按钮被压缩 */</span>
+  <span class="css-prop">margin-left</span>: <span class="css-val">8px</span>;
+}</pre>
+
+  <table>
+    <thead>
+      <tr><th>元素</th><th>Flex 属性</th><th>作用</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>.search-icon</code></td>
+        <td><code>flex-shrink: 0</code></td>
+        <td>固定尺寸，不被压缩</td>
+      </tr>
+      <tr>
+        <td><code>.search-input</code></td>
+        <td><code>flex: 1</code></td>
+        <td>弹性增长，占满剩余空间</td>
+      </tr>
+      <tr>
+        <td><code>.clear-btn</code></td>
+        <td><code>flex-shrink: 0</code></td>
+        <td>固定尺寸，不被压缩</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>提示：</strong><code>min-width: 0</code> 是关键属性。Flex 子元素默认 <code>min-width: auto</code>，在内容过长时会阻止收缩导致溢出。设置为 <code>0</code> 后输入框可以在窄容器中正常缩小。
+  </div>
+
+  <!-- ==================== Focus 高亮 ==================== -->
+  <h2>4. Focus 边框高亮效果</h2>
+  <p>利用 <code>:focus-within</code> 伪类，当输入框获得焦点时，整个搜索框容器显示蓝色边框和外发光阴影。</p>
+
+<pre><span class="comment">/* 过渡动画，让高亮平滑出现 */</span>
+<span class="css-sel">.search-box</span> {
+  <span class="css-prop">transition</span>: <span class="css-val">border-color 0.25s ease, box-shadow 0.25s ease</span>;
+}
+
+<span class="comment">/* 子元素获得焦点时触发 */</span>
+<span class="css-sel">.search-box:focus-within</span> {
+  <span class="css-prop">border-color</span>: <span class="css-val">#4a90d9</span>;
+  <span class="css-prop">box-shadow</span>: <span class="css-val">0 0 0 3px rgba(74, 144, 217, 0.15)</span>;
+}</pre>
+
+  <table>
+    <thead>
+      <tr><th>属性</th><th>值</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>border-color</code></td>
+        <td><code>#4a90d9</code></td>
+        <td>蓝色高亮边框</td>
+      </tr>
+      <tr>
+        <td><code>box-shadow</code></td>
+        <td><code>0 0 0 3px rgba(...)</code></td>
+        <td>外发光效果，模拟第二层边框</td>
+      </tr>
+      <tr>
+        <td><code>transition</code></td>
+        <td><code>0.25s ease</code></td>
+        <td>平滑过渡动画时长</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>为什么用 :focus-within 而不是 :focus？</strong><br>
+    <code>:focus</code> 只能匹配获得焦点的元素自身（即 <code>&lt;input&gt;</code>），而 <code>:focus-within</code> 可以匹配包含焦点元素的任意祖先容器，让我们能在 <code>.search-box</code> 层面控制样式。
+  </div>
+
+  <!-- ==================== 占位符隐藏 ==================== -->
+  <h2>5. 占位符隐藏效果</h2>
+  <p>输入框获得焦点时，通过 <code>::placeholder</code> 伪类将占位符透明度设为 0，配合过渡动画实现平滑消失。</p>
+
+<pre><span class="css-sel">.search-input::placeholder</span> {
+  <span class="css-prop">color</span>: <span class="css-val">#aaa</span>;
+  <span class="css-prop">transition</span>: <span class="css-val">opacity 0.2s ease</span>;
+}
+
+<span class="css-sel">.search-input:focus::placeholder</span> {
+  <span class="css-prop">opacity</span>: <span class="css-val">0</span>;
+}</pre>
+
+  <div class="note">
+    <strong>兼容性：</strong><code>::placeholder</code> 伪类在所有现代浏览器中均受支持。如果需要兼容 IE，可使用 <code>:-ms-input-placeholder</code> 前缀版本。
+  </div>
+
+  <!-- ==================== 清除按钮交互 ==================== -->
+  <h2>6. 清除按钮交互</h2>
+  <p>清除按钮默认隐藏，当输入框有内容时通过 JavaScript 添加 <code>.visible</code> 类使其显示。</p>
+
+<pre><span class="css-sel">.clear-btn</span> {
+  <span class="css-prop">opacity</span>: <span class="css-val">0</span>;
+  <span class="css-prop">pointer-events</span>: <span class="css-val">none</span>;   <span class="comment">/* 隐藏时不阻挡点击 */</span>
+  <span class="css-prop">transition</span>: <span class="css-val">background 0.2s, color 0.2s</span>;
+}
+
+<span class="css-sel">.clear-btn.visible</span> {
+  <span class="css-prop">opacity</span>: <span class="css-val">1</span>;
+  <span class="css-prop">pointer-events</span>: <span class="css-val">auto</span>;
+}
+
+<span class="css-sel">.clear-btn:hover</span> {
+  <span class="css-prop">background</span>: <span class="css-val">#4a90d9</span>;
+  <span class="css-prop">color</span>: <span class="css-val">#fff</span>;
+}</pre>
+
+  <h3>JavaScript 控制逻辑</h3>
+<pre><span class="css-sel">const</span> input = document.getElementById(<span class="val">'searchInput'</span>);
+<span class="css-sel">const</span> clearBtn = document.getElementById(<span class="val">'clearBtn'</span>);
+
+<span class="comment">// 输入时控制按钮显隐</span>
+input.addEventListener(<span class="val">'input'</span>, () => {
+  clearBtn.classList.toggle(<span class="val">'visible'</span>, input.value.length > 0);
+});
+
+<span class="comment">// 点击清除</span>
+clearBtn.addEventListener(<span class="val">'click'</span>, () => {
+  input.value = <span class="val">''</span>;
+  clearBtn.classList.remove(<span class="val">'visible'</span>);
+  input.focus();
+});</pre>
+
+  <!-- ==================== 完整代码 ==================== -->
+  <h2>7. 完整可用示例</h2>
+  <p>以下为本页面搜索框组件的完整 CSS 样式代码，可直接复制使用：</p>
+
+<pre><span class="css-sel">.search-box</span> {
+  <span class="css-prop">display</span>: <span class="css-val">flex</span>;
+  <span class="css-prop">align-items</span>: <span class="css-val">center</span>;
+  <span class="css-prop">border</span>: <span class="css-val">2px solid #ccc</span>;
+  <span class="css-prop">border-radius</span>: <span class="css-val">8px</span>;
+  <span class="css-prop">padding</span>: <span class="css-val">8px 12px</span>;
+  <span class="css-prop">background</span>: <span class="css-val">#fff</span>;
+  <span class="css-prop">transition</span>: <span class="css-val">border-color 0.25s ease, box-shadow 0.25s ease</span>;
+}
+<span class="css-sel">.search-box:focus-within</span> {
+  <span class="css-prop">border-color</span>: <span class="css-val">#4a90d9</span>;
+  <span class="css-prop">box-shadow</span>: <span class="css-val">0 0 0 3px rgba(74, 144, 217, 0.15)</span>;
+}
+<span class="css-sel">.search-icon</span> {
+  <span class="css-prop">flex-shrink</span>: <span class="css-val">0</span>;
+  <span class="css-prop">margin-right</span>: <span class="css-val">8px</span>;
+}
+<span class="css-sel">.search-input</span> {
+  <span class="css-prop">flex</span>: <span class="css-val">1</span>;
+  <span class="css-prop">border</span>: <span class="css-val">none</span>;
+  <span class="css-prop">outline</span>: <span class="css-val">none</span>;
+  <span class="css-prop">min-width</span>: <span class="css-val">0</span>;
+  <span class="css-prop">font-size</span>: <span class="css-val">1rem</span>;
+  <span class="css-prop">background</span>: <span class="css-val">transparent</span>;
+}
+<span class="css-sel">.search-input::placeholder</span> {
+  <span class="css-prop">color</span>: <span class="css-val">#aaa</span>;
+  <span class="css-prop">transition</span>: <span class="css-val">opacity 0.2s ease</span>;
+}
+<span class="css-sel">.search-input:focus::placeholder</span> {
+  <span class="css-prop">opacity</span>: <span class="css-val">0</span>;
+}
+<span class="css-sel">.clear-btn</span> {
+  <span class="css-prop">flex-shrink</span>: <span class="css-val">0</span>;
+  <span class="css-prop">border</span>: <span class="css-val">none</span>;
+  <span class="css-prop">border-radius</span>: <span class="css-val">50%</span>;
+  <span class="css-prop">margin-left</span>: <span class="css-val">8px</span>;
+  <span class="css-prop">opacity</span>: <span class="css-val">0</span>;
+  <span class="css-prop">pointer-events</span>: <span class="css-val">none</span>;
+  <span class="css-prop">cursor</span>: <span class="css-val">pointer</span>;
+  <span class="css-prop">transition</span>: <span class="css-val">opacity 0.2s, background 0.2s</span>;
+}
+<span class="css-sel">.clear-btn.visible</span> {
+  <span class="css-prop">opacity</span>: <span class="css-val">1</span>;
+  <span class="css-prop">pointer-events</span>: <span class="css-val">auto</span>;
+}</pre>
+
+</div>
+
+<script>
+  const input = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('clearBtn');
+
+  input.addEventListener('input', () => {
+    clearBtn.classList.toggle('visible', input.value.length > 0);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    clearBtn.classList.remove('visible');
+    input.focus();
+  });
+</script>
+</body>
+</html>
